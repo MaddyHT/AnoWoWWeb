@@ -1,0 +1,62 @@
+/* ===== Мобильная адаптация ===== */
+@media (max-width: 768px) {
+	/* Страница на всю ширину, без десктопных полей */
+	body {
+		max-width: none;
+		margin: 0;
+		padding: 12px;
+	}
+	
+		/* Логотип чуть меньше, но заметный */
+	.logo { height: 40px; }
+
+	/* Шапка: логотип и меню в две строки, логотип по центру */
+	nav {
+		flex-wrap: wrap;
+		justify-content: center;
+	}
+	.logo-link { width: 100%; justify-content: center; margin-bottom: 4px; }
+	/* Навигация: пункты переносятся, кнопка «Выйти» не растягивается */
+	nav button { width: auto; }
+
+	/* Поля и кнопки — крупные, тапабельные */
+	input, select, button {
+		width: 100%;
+		box-sizing: border-box;
+		min-height: 44px;
+		font-size: 16px;
+		margin: 8px 0;
+		padding: 10px;
+	}
+
+	/* Инлайн-формы (кнопка в строке таблицы, «Выйти») — свои размеры */
+	form.inline { display: inline; }
+	form.inline button {
+		width: auto;
+		min-height: 36px;
+		padding: 8px 14px;
+		margin: 0;
+	}
+
+	/* Форма фильтров на /stats: колонки в столбик */
+	.stats-form { flex-direction: column; align-items: stretch; }
+	.stats-form > div { width: 100%; }
+
+	/* Длинные таблицы — горизонтальный скролл */
+	.table-wrap {
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+	}
+	.char-table, table { min-width: 820px; }
+
+	/* Текст и сообщения */
+	h1 { font-size: 20px; }
+	.msg, .status { white-space: normal; }
+}
+
+/* ===== Очень узкие экраны ===== */
+@media (max-width: 400px) {
+	body { padding: 8px; }
+	.icon { width: 20px; height: 20px; }
+	table { font-size: 13px; }
+}

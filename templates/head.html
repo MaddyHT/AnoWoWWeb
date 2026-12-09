@@ -1,0 +1,31 @@
+{{define "head"}}<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} — Портал Anocore</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<link rel="stylesheet" href="/static/css/mobile.css">
+</head>
+<body>
+<nav>
+	<a href="/" class="logo-link">
+		<img src="/static/img/logo.jpg" alt="WoW MaddyHT" class="logo">
+	</a>
+{{if .Logged}}
+  <a href="/dashboard">Кабинет</a>
+  <a href="/characters">Персонажи</a>
+  <a href="/stats">Топ игроков</a>
+  <a href="/download">Загрузка игры</a>
+  <form method="post" action="/logout" class="inline">
+    <button type="submit">Выйти ({{.Email}})</button>
+  </form>
+
+{{else}}
+  <a href="/login">Вход</a>
+  <a href="/register">Регистрация</a>
+{{end}}
+</nav>
+{{if .Error}}<div class="msg err">{{.Error}}</div>{{end}}
+{{if .Notice}}<div class="msg ok">{{.Notice}}</div>{{end}}
+{{end}}

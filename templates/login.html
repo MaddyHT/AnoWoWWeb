@@ -1,0 +1,8 @@
+{{define "login"}}{{template "head" .}}
+<h1>Вход</h1>
+<form method="post" action="/login">
+<input type="email" name="email" placeholder="Email (Battle.net логин)" required>
+<input type="password" name="password" placeholder="Пароль" required>
+<button>Войти</button>
+</form>
+{{template "foot" .}}{{end}}

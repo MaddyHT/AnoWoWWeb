@@ -1,0 +1,21 @@
+{
+	"listen_addr": ":8080",
+	"session_secret": "your_big_word_secret_for_session",
+
+	"mysql_user": "forever_server_mysql_user",
+	"mysql_pass": "forever_server_mysql_password",
+	"mysql_host": "127.0.0.1",
+	"mysql_port": "3307",
+    "mysql_DB_Name": "anocore_auth",
+	"mysql_db_auth": "anocore_auth",
+	"mysql_db_char": "anocore_char",
+
+	"soap_enabled": false,
+	"soap_host": "127.0.0.1",
+	"soap_port": "7878",
+	"soap_user": "create_admin_soap_or_use_GM_account",
+	"soap_pass": "pa$$word",
+
+	"min_pass_len": 8,
+	"max_pass_len": 128
+}
