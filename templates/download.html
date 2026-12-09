@@ -1,24 +1,24 @@
 {{define "download"}}{{template "head" .}}
-<h1>Как начать играть</h1>
+<h1>{{.T "dl_h1"}}</h1>
 
 <div class="card">
-<h2>Шаг 1. Установите игру</h2>
-<p>Подойдёт клиент оффициальный клиент World of Warcraft 1.60.1 (сборка любая). Если игры нет — скачайте и установите приложение <b>Battle.net</b></p>
-<p><a class="btn" href="https://download.battle.net/ru-ru/?product=bnetdesk">⬇ Battle.net</a></p>
-<p>и установите её в нужную папку, например <code>C:\Games\WoW</code>.</p>
+<h2>{{.T "dl_step1_h"}}</h2>
+<p>{{.T "dl_step1"}}</p>
+<p><a class="btn" href="https://download.battle.net/ru-ru/?product=bnetdesk">{{.T "dl_btn_bnet"}}</a></p>
+<p>{{.T "dl_install_to"}} <code>C:\Games\WoW</code>.</p>
 
-<h2>Шаг 2. Загрузите лаунчер</h2>
-<p>Лаунчер сам проверит версию клиента, подскажет, если патчей не хватает, и запустит игру с нужными настройками.</p>
-<p><a class="btn" href="/download/launcher">⬇ Скачать лаунчер (WoWMaddyHT-Launcher.zip)</a></p>
-<p class="hint">Файл доступен только авторизованным игрокам — вы уже вошли.</p>
+<h2>{{.T "dl_step2_h"}}</h2>
+<p>{{.T "dl_step2"}}</p>
+<p><a class="btn" href="/download/launcher">{{.T "dl_btn_launcher"}}</a></p>
+<p class="hint">{{.T "dl_hint"}}</p>
 
-<h2>Шаг 4. Запуск</h2>
-<p>Запустите лаунчер, введите <b>email и пароль</b>, которые вы регистрировали на портале, — и в игру.</p>
+<h2>{{.T "dl_step4_h"}}</h2>
+<p>{{.T "dl_step4_pre"}} <b>{{.T "creds"}}</b>{{.T "dl_step4_post"}}</p>
 
-<h2>Если возникли проблемы</h2>
+<h2>{{.T "dl_trouble_h"}}</h2>
 <ul>
-<li>«Неверный пароль» — учтите, что регистрация на портале и в игре — один и тот же аккаунт.</li>
-<li>Остальное — пишите в Discord сервера или на форум.</li>
+<li>{{.T "dl_trouble1"}}</li>
+<li>{{.T "dl_trouble2"}}</li>
 </ul>
 </div>
 

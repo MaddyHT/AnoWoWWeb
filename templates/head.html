@@ -1,5 +1,5 @@
 {{define "head"}}<!DOCTYPE html>
-<html lang="ru">
+<html lang="{{.Lang}}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,18 +13,19 @@
 		<img src="/static/img/logo.jpg" alt="WoW MaddyHT" class="logo">
 	</a>
 {{if .Logged}}
-  <a href="/dashboard">Кабинет</a>
-  <a href="/characters">Персонажи</a>
-  <a href="/stats">Топ игроков</a>
-  <a href="/download">Загрузка игры</a>
-  <form method="post" action="/logout" class="inline">
-    <button type="submit">Выйти ({{.Email}})</button>
-  </form>
+  <a href="/dashboard">{{.T "cabinet"}}</a>
+  <a href="/characters">{{.T "my_chars"}}</a>
+  <a href="/stats">{{.T "top_players_nav"}}</a>
+  <a href="/download">{{.T "download_nav"}}</a>
+<form method="post" action="/logout" class="inline">
+	<button type="submit" title="{{.Email}}">{{.T "logout"}}</button>
+</form>
 
 {{else}}
-  <a href="/login">Вход</a>
-  <a href="/register">Регистрация</a>
+  <a href="/login">{{.T "login"}}</a>
+  <a href="/register">{{.T "register"}}</a>
 {{end}}
+  <span class="lang-switch"><a href="?lang=ru">RU</a> / <a href="?lang=en">EN</a></span>
 </nav>
 {{if .Error}}<div class="msg err">{{.Error}}</div>{{end}}
 {{if .Notice}}<div class="msg ok">{{.Notice}}</div>{{end}}

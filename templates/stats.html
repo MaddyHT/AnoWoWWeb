@@ -1,47 +1,47 @@
 {{define "stats"}}{{template "head" .}}
-<h1>ТОП-20 игроков</h1>
+<h1>{{.T "stats_h1"}}</h1>
 
 <form method="get" action="/stats" class="filters">
   <div class="filter">
-    <label>Раса</label>
+    <label>{{.T "f_race"}}</label>
     <select name="race">
-      <option value="">Все расы</option>
+      <option value="">{{.T "all_races"}}</option>
       {{range .RaceOpts}}<option value="{{.Value}}" {{if eq .Value $.Race}}selected{{end}}>{{.Label}}</option>{{end}}
     </select>
   </div>
   <div class="filter">
-    <label>Класс</label>
+    <label>{{.T "f_class"}}</label>
     <select name="class">
-      <option value="">Все классы</option>
+      <option value="">{{.T "all_classes"}}</option>
       {{range .ClassOpts}}<option value="{{.Value}}" {{if eq .Value $.Class}}selected{{end}}>{{.Label}}</option>{{end}}
     </select>
   </div>
   <div class="filter">
-    <label>Уровень</label>
+    <label>{{.T "f_level"}}</label>
     <select name="level">
-      <option value="">Любой</option>
+      <option value="">{{.T "any_level"}}</option>
       {{range .LevelOpts}}<option value="{{.}}" {{if eq . $.Level}}selected{{end}}>{{.}}</option>{{end}}
     </select>
   </div>
   <div class="filter">
-    <label>Сортировка</label>
+    <label>{{.T "f_sort"}}</label>
     <select name="sort">
       {{range .SortOpts}}<option value="{{.Value}}" {{if eq .Value $.Sort}}selected{{end}}>{{.Label}}</option>{{end}}
     </select>
   </div>
   <div class="filter">
     <label>&nbsp;</label>
-    <button type="submit">Показать</button>
+    <button type="submit">{{.T "btn_show"}}</button>
   </div>
   <label class="bots-toggle">
     <input type="checkbox" name="bots" value="1" {{if .ShowBots}}checked{{end}}>
-    Показать ботов
+    {{.T "show_bots"}}
   </label>
 </form>
 
 <div class="table-wrap">
 <table>
-<tr><th>#</th><th></th><th>Имя</th><th></th><th>Класс</th><th>Ур.</th><th>Деньги</th><th>Время игры</th><th>Убийств</th><th>Честь</th></tr>
+<tr><th>#</th><th></th><th>{{.T "th_name"}}</th><th></th><th>{{.T "th_class"}}</th><th>{{.T "th_level"}}</th><th>{{.T "th_money"}}</th><th>{{.T "th_time"}}</th><th>{{.T "th_kills"}}</th><th>{{.T "th_honor"}}</th></tr>
 {{range $i, $row := .Rows}}
 <tr>
   <td>{{add $i 1}}</td>
@@ -52,7 +52,7 @@
   <td>{{$row.Money}}</td><td>{{$row.Time}}</td><td>{{$row.Kills}}</td><td>{{$row.Honor}}</td>
 </tr>
 {{else}}
-<tr><td colspan="10">Никого не найдено по этим фильтрам.</td></tr>
+<tr><td colspan="10">{{.T "no_results"}}</td></tr>
 {{end}}
 </table>
 </div>

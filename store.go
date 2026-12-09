@@ -60,21 +60,59 @@ type charRow struct {
 	Slot      int
 }
 
-// Справочники ID для классического клиента (1.12) + расы Forever
-var raceNames = map[int]string{
+// ===== Справочники рас и классов (классика 1.12 + расы Forever) =====
+
+var raceNamesRu = map[int]string{
 	1: "Человек", 2: "Орк", 3: "Дворф", 4: "Ночной эльф",
 	5: "Нежить", 6: "Таурен", 7: "Гном", 8: "Тролль",
 	95: "Небеснорожденный из Высшего ордена (Альянс)",
 	96: "Небеснорожденный из Ваятелей ветра (Орда)",
 }
 
+var raceNamesEn = map[int]string{
+	1: "Human", 2: "Orc", 3: "Dwarf", 4: "Night Elf",
+	5: "Undead", 6: "Tauren", 7: "Gnome", 8: "Troll",
+	95: "Skyborne of the High Order (Alliance)",
+	96: "Skyborne of the Windshapers (Horde)",
+}
+
 // Порядок рас в выпадающем списке (карта в Go не упорядочена)
 var raceOrder = []int{1, 2, 3, 4, 5, 6, 7, 8, 95, 96}
 
-var classNames = map[int]string{
+var classNamesRu = map[int]string{
 	1: "Воин", 2: "Паладин", 3: "Охотник", 4: "Разбойник",
 	5: "Жрец", 7: "Шаман", 8: "Маг", 9: "Чернокнижник", 11: "Друид",
 }
+
+var classNamesEn = map[int]string{
+	1: "Warrior", 2: "Paladin", 3: "Hunter", 4: "Rogue",
+	5: "Priest", 7: "Shaman", 8: "Mage", 9: "Warlock", 11: "Druid",
+}
+
+// Выбор названия по языку страницы
+func raceName(lang string, id int) string {
+	if lang == "en" {
+		if s := raceNamesEn[id]; s != "" {
+			return s
+		}
+	}
+	return raceNamesRu[id]
+}
+
+func className(lang string, id int) string {
+	if lang == "en" {
+		if s := classNamesEn[id]; s != "" {
+			return s
+		}
+	}
+	return classNamesRu[id]
+}
+
+// Старые имена — чтобы существующий код (stats.go и выборки) компилился без правок
+var (
+	raceNames  = raceNamesRu
+	classNames = classNamesRu
+)
 
 // Имена иконок Wowhead: https://wow.zamimg.com/images/wow/icons/large/{имя}.jpg
 var raceIcons = map[int]string{
@@ -140,7 +178,7 @@ func gameAccountTable() string {
 
 // getTopCharacters — таблица статистики с фильтрами и сортировкой.
 // showBots: показывать ли персонажей ботовских аккаунтов (RNDBOT%).
-func getTopCharacters(race, class, level, sort string, showBots bool) ([]charRow, error) {
+func getTopCharacters(lang, race, class, level, sort string, showBots bool) ([]charRow, error) {
 	sortBy, ok := sortColumns[sort]
 	if !ok {
 		sortBy = sortColumns["level"]
@@ -198,13 +236,13 @@ func getTopCharacters(race, class, level, sort string, showBots bool) ([]charRow
 		}
 		out = append(out, charRow{
 			Name:      name,
-			Race:      raceNames[rID],
+			Race:      raceName(lang, rID),
 			RaceIcon:  wowIconURL(raceIcons[rID]),
-			Class:     classNames[cID],
+			Class:     className(lang, cID),
 			ClassIcon: wowIconURL(classIcons[cID]),
 			Level:     lvl,
 			Money:     fmtMoney(money),
-			Time:      fmtTime(timeSec),
+			Time:      fmtTime(lang, timeSec),
 			Kills:     kills,
 			Honor:     honor,
 			Online:    online != 0,
@@ -215,7 +253,7 @@ func getTopCharacters(race, class, level, sort string, showBots bool) ([]charRow
 
 // getUserCharacters — персонажи вошедшего пользователя.
 // Связка: character.game_account_id → auth.game_account.id → auth.game_account.account_id → account.id
-func getUserCharacters(email string) ([]charRow, error) {
+func getUserCharacters(email, lang string) ([]charRow, error) {
 	query := fmt.Sprintf(
 		`SELECT c.name, c.race, c.class, c.level, c.money, c.total_time,
 		        c.is_online, c.slot
@@ -241,13 +279,13 @@ func getUserCharacters(email string) ([]charRow, error) {
 		}
 		out = append(out, charRow{
 			Name:      name,
-			Race:      raceNames[rID],
+			Race:      raceName(lang, rID),
 			RaceIcon:  wowIconURL(raceIcons[rID]),
-			Class:     classNames[cID],
+			Class:     className(lang, cID),
 			ClassIcon: wowIconURL(classIcons[cID]),
 			Level:     lvl,
 			Money:     fmtMoney(money),
-			Time:      fmtTime(timeSec),
+			Time:      fmtTime(lang, timeSec),
 			Online:    online != 0,
 			Slot:      slot,
 		})
@@ -270,18 +308,20 @@ func fmtMoney(money int) string {
 	}
 }
 
-// fmtTime — секунды онлайн-времени: "3 д. 07 ч. 25 м."
-func fmtTime(total int) string {
+// fmtTime — секунды онлайн-времени с единицами на языке страницы
+func fmtTime(lang string, total int) string {
 	d := total / 86400
 	h := (total % 86400) / 3600
 	m := (total % 3600) / 60
 	switch {
 	case d > 0:
-		return fmt.Sprintf("%d д. %02d ч. %02d м.", d, h, m)
+		return fmt.Sprintf("%d %s %02d %s %02d %s",
+			d, tr(lang, "unit_day"), h, tr(lang, "unit_hour"), m, tr(lang, "unit_min"))
 	case h > 0:
-		return fmt.Sprintf("%d ч. %02d м.", h, m)
+		return fmt.Sprintf("%d %s %02d %s",
+			h, tr(lang, "unit_hour"), m, tr(lang, "unit_min"))
 	default:
-		return fmt.Sprintf("%d м.", m)
+		return fmt.Sprintf("%d %s", m, tr(lang, "unit_min"))
 	}
 }
 

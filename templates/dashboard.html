@@ -1,4 +1,4 @@
 {{define "dashboard"}}{{template "head" .}}
-<h1>Личный кабинет</h1>
-<p>Вы вошли как <b>{{.Email}}</b>. Этот же email и пароль используйте для входа в игру.</p>
+<h1>{{.T "dashboard_h1"}}</h1>
+<p>{{.T "logged_as"}} <b>{{.Email}}</b>. {{.T "same_creds"}}</p>
 {{template "foot" .}}{{end}}

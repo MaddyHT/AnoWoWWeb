@@ -1,9 +1,9 @@
 {{define "register"}}{{template "head" .}}
-<h1>Регистрация</h1>
+<h1>{{.T "register"}}</h1>
 <form method="post" action="/register">
-<input type="email" name="email" placeholder="Email (Battle.net логин)" value="{{.Email}}" required>
-<input type="password" name="password" placeholder="Пароль (8–128 символов)" required>
-<input type="password" name="password2" placeholder="Повторите пароль" required>
-<button>Создать аккаунт</button>
+<input type="email" name="email" placeholder="{{.T "ph_email"}}" value="{{.Email}}" required>
+<input type="password" name="password" placeholder="{{.T "ph_pass_hint"}}" required>
+<input type="password" name="password2" placeholder="{{.T "ph_repeat_pass"}}" required>
+<button>{{.T "btn_create"}}</button>
 </form>
 {{template "foot" .}}{{end}}

@@ -1,10 +1,10 @@
 {{define "changepass"}}{{template "head" .}}
-<h1>Смена пароля</h1>
-<p>Аккаунт: <b>{{.Email}}</b></p>
+<h1>{{.T "change_pass"}}</h1>
+<p>{{.T "account"}}: <b>{{.Email}}</b></p>
 <form method="post" action="/changepass">
-<input type="password" name="old_password" placeholder="Старый пароль" required>
-<input type="password" name="password" placeholder="Новый пароль" required>
-<input type="password" name="password2" placeholder="Повторите новый пароль" required>
-<button>Сменить пароль</button>
+<input type="password" name="old_password" placeholder="{{.T "ph_old_pass"}}" required>
+<input type="password" name="password" placeholder="{{.T "ph_new_pass"}}" required>
+<input type="password" name="password2" placeholder="{{.T "ph_repeat_new"}}" required>
+<button>{{.T "btn_change_pass"}}</button>
 </form>
 {{template "foot" .}}{{end}}

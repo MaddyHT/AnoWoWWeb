@@ -1,30 +1,30 @@
 {{define "characters"}}{{template "head" .}}
-<h1>Мои персонажи</h1>
+<h1>{{.T "chars_h1"}}</h1>
 {{if .Status}}<p class="status">{{.Status}}</p>{{end}}
 <div class="table-wrap">
 <table>
-<tr><th>Слот</th><th></th><th>Имя</th><th></th><th>Класс</th><th>Ур.</th><th>Деньги</th><th>Время игры</th><th></th></tr>
+<tr><th>{{.T "th_slot"}}</th><th></th><th>{{.T "th_name"}}</th><th></th><th>{{.T "th_class"}}</th><th>{{.T "th_level"}}</th><th>{{.T "th_money"}}</th><th>{{.T "th_time"}}</th><th></th></tr>
 {{range .Rows}}
 <tr>
-  <td data-label="Слот">{{.Slot}}</td>
+  <td data-label="{{$.T "th_slot"}}">{{.Slot}}</td>
   <td>{{if .RaceIcon}}<img class="icon" src="{{.RaceIcon}}" alt="{{.Race}}" title="{{.Race}}">{{end}}</td>
-  <td data-label="Имя">{{.Name}}{{if .Online}} 🟢{{end}}</td>
+  <td data-label="{{$.T "th_name"}}">{{.Name}}{{if .Online}} 🟢{{end}}</td>
   <td>{{if .ClassIcon}}<img class="icon" src="{{.ClassIcon}}" alt="{{.Class}}" title="{{.Class}}">{{end}}</td>
-  <td data-label="Класс">{{.Class}}</td>
-  <td data-label="Ур.">{{.Level}}</td>
-  <td data-label="Деньги">{{.Money}}</td>
-  <td data-label="Время">{{.Time}}</td>
-  <td data-label="Действие">
+  <td data-label="{{$.T "th_class"}}">{{.Class}}</td>
+  <td data-label="{{$.T "th_level"}}">{{.Level}}</td>
+  <td data-label="{{$.T "th_money"}}">{{.Money}}</td>
+  <td data-label="{{$.T "th_time"}}">{{.Time}}</td>
+  <td data-label="{{$.T "fix_btn"}}">
     {{if not .Online}}
     <form method="post" action="/characters/fix" class="inline">
       <input type="hidden" name="name" value="{{.Name}}">
-      <button type="submit" title="Переместить к точке возрождения">Исправить</button>
+      <button type="submit" title="{{$.T "fix_title"}}">{{$.T "fix_btn"}}</button>
     </form>
     {{end}}
   </td>
 </tr>
 {{else}}
-<tr><td colspan="9">Персонажей пока нет — создайте первого в игре!</td></tr>
+<tr><td colspan="9">{{.T "no_chars"}}</td></tr>
 {{end}}
 </table>
 </div>

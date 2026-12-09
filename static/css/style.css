@@ -9,8 +9,20 @@ body {
 	background: linear-gradient(135deg, #0b0d12 0%, #14161a 40%, #0f1117 100%);
 	min-height: 100vh;
 }
-nav{display:flex;gap:14px;margin-bottom:32px;align-items:center}
-nav a{color:#7cb1ff;text-decoration:none}
+nav {
+	display: flex;
+	gap: 14px;
+	margin-bottom: 32px;
+	align-items: center;
+	flex-wrap: nowrap;
+	overflow-x: auto;      /* страховка: если всё же не влезет — проскроллится вбок, а не сломается */
+}
+nav a {
+	color: #7cb1ff;
+	text-decoration: none;
+	white-space: nowrap;   /* «Топ игроков» больше не разрывается на две строки */
+}
+
 nav button {
 	background: none;
 	border: 1px solid #c8a24a;
@@ -22,6 +34,11 @@ nav button {
 	white-space: nowrap;   /* текст кнопки не переносится на вторую строку */
 }
 nav button:hover { background: rgba(200, 162, 74, .12); }
+
+/* Переключатель языка в шапке */
+.lang-switch { margin-left: auto; font-size: 14px; white-space: nowrap; }
+.lang-switch a { color: #6b7280; text-decoration: none; }
+.lang-switch a:hover { color: #f0d890; }
 
 input,select{display:block;margin:10px 0;padding:10px;border-radius:6px;border:1px solid #3a3d45;background:#1e2128;color:inherit}
 input{width:100%;box-sizing:border-box}
@@ -92,8 +109,9 @@ pre {
 	gap: 6px;
 	color: #b8bcc4;
 	cursor: pointer;
-	margin-left: 16px;
 	user-select: none;
+	margin-left: auto;      /* прижать чекбокс к правому краю строки */
+	padding-bottom: 6px;    /* выровнять по вертикали с кнопкой */
 }
 .bots-toggle input { accent-color: #c8a24a; }
 
@@ -115,6 +133,3 @@ pre {
 	border-radius: 6px;
 	padding: 8px 10px;
 }
-
-
-

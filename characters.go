@@ -12,25 +12,26 @@ type charactersPage struct {
 }
 
 func charactersHandler(w http.ResponseWriter, r *http.Request) {
-	d := charactersPage{pageData: page(w, r, "Мои персонажи")}
+	d := charactersPage{pageData: page(w, r, "")}
+	d.Title = tr(d.Lang, "chars_title")
 
 	switch r.URL.Query().Get("msg") {
 	case "ok":
-		d.Status = "Персонаж перемещён к точке возрождения."
+		d.Status = tr(d.Lang, "fix_ok")
 	case "online":
-		d.Status = "Персонаж в игре — выйдите из мира и повторите."
+		d.Status = tr(d.Lang, "fix_online")
 	case "notfound":
-		d.Status = "Персонаж не найден или не принадлежит вашему аккаунту."
+		d.Status = tr(d.Lang, "fix_notfound")
 	case "nohome":
-		d.Status = "У персонажа нет точки привязки (сначала посетите таверну в игре)."
+		d.Status = tr(d.Lang, "fix_nohome")
 	case "error":
-		d.Status = "Не удалось переместить персонажа, подробности в логе."
+		d.Status = tr(d.Lang, "fix_error")
 	}
 
-	rows, err := getUserCharacters(d.Email)
+	rows, err := getUserCharacters(d.Email, d.Lang)
 	if err != nil {
 		log.Println("characters:", err)
-		d.Error = "Не удалось получить список персонажей."
+		d.Error = tr(d.Lang, "chars_error")
 	}
 	d.Rows = rows
 	render(w, "characters", d)

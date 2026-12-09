@@ -27,7 +27,11 @@ type pageData struct {
 	Notice string
 	Email  string
 	Logged bool
+	Lang   string
 }
+
+// T — перевод строки на языке текущей страницы; в шаблонах: {{.T "key"}}
+func (d pageData) T(key string) string { return tr(d.Lang, key) }
 
 // loadTemplatesOnce — обычный режим: шаблоны читаются один раз при старте
 func loadTemplatesOnce() {
@@ -57,7 +61,7 @@ func renderDev(w http.ResponseWriter, name string, d any) {
 
 func page(w http.ResponseWriter, r *http.Request, title string) pageData {
 	email, logged := getSession(r)
-	return pageData{Title: title, Email: email, Logged: logged}
+	return pageData{Title: title, Email: email, Logged: logged, Lang: userLang(w, r)}
 }
 
 func requireLogin(next http.HandlerFunc) http.HandlerFunc {
@@ -151,7 +155,8 @@ func main() {
 }
 
 func registerHandler(w http.ResponseWriter, r *http.Request) {
-	d := page(w, r, "Регистрация")
+	d := page(w, r, "")
+	d.Title = tr(d.Lang, "register")
 
 	// Вошедшему регистрация не нужна — отправляем в кабинет
 	if d.Logged {
@@ -165,7 +170,7 @@ func registerHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	case http.MethodPost:
 	default:
-		http.Error(w, "метод не поддерживается", http.StatusMethodNotAllowed)
+		http.Error(w, tr(d.Lang, "method_not_allowed"), http.StatusMethodNotAllowed)
 		return
 	}
 	r.ParseForm()
@@ -175,11 +180,11 @@ func registerHandler(w http.ResponseWriter, r *http.Request) {
 
 	switch {
 	case !validEmail(email):
-		d.Error = "Адрес email некорректен."
+		d.Error = tr(d.Lang, "err_email")
 	case pass != pass2:
-		d.Error = "Пароли не совпадают."
+		d.Error = tr(d.Lang, "err_pass_mismatch")
 	case !validPassword(pass):
-		d.Error = fmt.Sprintf("Пароль должен быть от %d до %d символов, без пробелов и кавычек.", cfg.MinPassLen, cfg.MaxPassLen)
+		d.Error = trf(d.Lang, "err_pass_rules", cfg.MinPassLen, cfg.MaxPassLen)
 	}
 	if d.Error != "" {
 		d.Email = email
@@ -191,12 +196,12 @@ func registerHandler(w http.ResponseWriter, r *http.Request) {
 	exists, err := emailExists(emailU)
 	if err != nil {
 		log.Println("db:", err)
-		d.Error, d.Email = "Ошибка базы данных.", email
+		d.Error, d.Email = tr(d.Lang, "err_db"), email
 		render(w, "register", d)
 		return
 	}
 	if exists {
-		d.Error, d.Email = "Такой email уже зарегистрирован.", email
+		d.Error, d.Email = tr(d.Lang, "err_email_exists"), email
 		render(w, "register", d)
 		return
 	}
@@ -204,20 +209,21 @@ func registerHandler(w http.ResponseWriter, r *http.Request) {
 	// Аккаунт создаёт само ядро — со всеми связками account/game_account
 	out, err := soapCommand(fmt.Sprintf(cmdCreateLogin, emailU, pass))
 	if err != nil {
-		d.Error = "Не удалось связаться с игровым сервером: " + err.Error()
+		d.Error = trf(d.Lang, "err_soap", err.Error())
 		render(w, "register", d)
 		return
 	}
 	if strings.Contains(strings.ToLower(out), "created") {
-		d.Notice = "Аккаунт создан! " + out
+		d.Notice = trf(d.Lang, "notice_created", out)
 	} else {
-		d.Error = "Игровой сервер ответил: " + out
+		d.Error = trf(d.Lang, "notice_server", out)
 	}
 	render(w, "register", d)
 }
 
 func loginHandler(w http.ResponseWriter, r *http.Request) {
-	d := page(w, r, "Вход")
+	d := page(w, r, "")
+	d.Title = tr(d.Lang, "login")
 
 	// Уже вошедший — нечего логинить снова
 	if d.Logged {
@@ -231,7 +237,7 @@ func loginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	case http.MethodPost:
 	default:
-		http.Error(w, "метод не поддерживается", http.StatusMethodNotAllowed)
+		http.Error(w, tr(d.Lang, "method_not_allowed"), http.StatusMethodNotAllowed)
 		return
 	}
 	r.ParseForm()
@@ -241,17 +247,17 @@ func loginHandler(w http.ResponseWriter, r *http.Request) {
 	_, srpVersion, locked, salt, verifier, err := getAuthData(email)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		log.Println("db:", err)
-		d.Error = "Ошибка базы данных."
+		d.Error = tr(d.Lang, "err_db")
 		render(w, "login", d)
 		return
 	}
 	if errors.Is(err, sql.ErrNoRows) || !verifySRP6(email, pass, srpVersion, salt, verifier) {
-		d.Error = "Неверный email или пароль."
+		d.Error = tr(d.Lang, "err_creds")
 		render(w, "login", d)
 		return
 	}
 	if locked {
-		d.Error = "Этот аккаунт заблокирован на игровом сервере."
+		d.Error = tr(d.Lang, "err_locked")
 		render(w, "login", d)
 		return
 	}
@@ -260,14 +266,15 @@ func loginHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func changepassHandler(w http.ResponseWriter, r *http.Request) {
-	d := page(w, r, "Смена пароля")
+	d := page(w, r, "")
+	d.Title = tr(d.Lang, "change_pass")
 	switch r.Method {
 	case http.MethodGet:
 		render(w, "changepass", d)
 		return
 	case http.MethodPost:
 	default:
-		http.Error(w, "метод не поддерживается", http.StatusMethodNotAllowed)
+		http.Error(w, tr(d.Lang, "method_not_allowed"), http.StatusMethodNotAllowed)
 		return
 	}
 	r.ParseForm()
@@ -276,12 +283,12 @@ func changepassHandler(w http.ResponseWriter, r *http.Request) {
 	newPass2 := r.FormValue("password2")
 
 	if newPass != newPass2 {
-		d.Error = "Новые пароли не совпадают."
+		d.Error = tr(d.Lang, "err_new_pass_mismatch")
 		render(w, "changepass", d)
 		return
 	}
 	if !validPassword(newPass) {
-		d.Error = fmt.Sprintf("Новый пароль должен быть от %d до %d символов, без пробелов и кавычек.", cfg.MinPassLen, cfg.MaxPassLen)
+		d.Error = trf(d.Lang, "err_new_pass_rules", cfg.MinPassLen, cfg.MaxPassLen)
 		render(w, "changepass", d)
 		return
 	}
@@ -289,28 +296,29 @@ func changepassHandler(w http.ResponseWriter, r *http.Request) {
 	_, srpVersion, _, salt, verifier, err := getAuthData(d.Email)
 	if err != nil {
 		log.Println("db:", err)
-		d.Error = "Ошибка базы данных."
+		d.Error = tr(d.Lang, "err_db")
 		render(w, "changepass", d)
 		return
 	}
 	if !verifySRP6(d.Email, oldPass, srpVersion, salt, verifier) {
-		d.Error = "Старый пароль неверен."
+		d.Error = tr(d.Lang, "err_old_pass")
 		render(w, "changepass", d)
 		return
 	}
 
 	out, err := soapCommand(fmt.Sprintf(cmdSetLoginPass, strings.ToUpper(d.Email), newPass))
 	if err != nil {
-		d.Error = "Не удалось связаться с игровым сервером: " + err.Error()
+		d.Error = trf(d.Lang, "err_soap", err.Error())
 		render(w, "changepass", d)
 		return
 	}
-	d.Notice = "Пароль изменён. Для входа в игру используйте новый пароль. " + out
+	d.Notice = trf(d.Lang, "notice_pass_changed", out)
 	render(w, "changepass", d)
 }
 
 func dashboardHandler(w http.ResponseWriter, r *http.Request) {
-	d := page(w, r, "Личный кабинет")
+	d := page(w, r, "")
+	d.Title = tr(d.Lang, "dashboard_h1")
 	render(w, "dashboard", d)
 }
 
@@ -322,7 +330,8 @@ func logoutHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func downloadHandler(w http.ResponseWriter, r *http.Request) {
-	d := page(w, r, "Как начать играть")
+	d := page(w, r, "")
+	d.Title = tr(d.Lang, "dl_h1")
 	render(w, "download", d)
 }
 
